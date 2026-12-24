@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIFTED 77.7 FM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{--sky:#ffc83d;--road:#23202b;--ink:#23151f;--hot:#e02460;--hotink:#fff;--card:#fff3cf;--far:#f79a3a}
+[data-mode=n]{--sky:#10224d;--road:#080d1c;--ink:#f6ecd9;--hot:#ff6d94;--hotink:#1b0a14;--card:#1b3066;--far:#1a356f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+main{max-width:640px;margin:auto;padding:18px 16px 40px}
+button,select,input{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--card);font-weight:800;padding:8px 14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1{font:400 clamp(44px,14vw,76px)/.95 "Lilita One",Impact,sans-serif;margin:0}
+h2{font:400 26px/1.1 "Lilita One",Impact,sans-serif;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.freq{font:400 26px/1 "Lilita One",Impact,sans-serif;color:var(--hot);text-align:right}
+#car{display:block;width:100%;padding:0;background:none;border-radius:0;margin-top:4px}
+#car svg{display:block;width:100%;overflow:visible}
+#orb{transition:transform .9s;fill:var(--hot)}[data-mode=n] #orb{transform:translate(-30px,-18px);fill:#f6ecd9}
+#body{transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.in #body{transform:translateY(-20px)}
+.in.live #body{animation:hop 1.9s infinite}
+@keyframes hop{0%,60%,100%{transform:translateY(-20px)}70%{transform:translateY(-30px)}80%{transform:translateY(-15px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#go{width:100%;min-height:76px;font:400 28px "Lilita One",Impact,sans-serif;background:var(--hot);color:var(--hotink);border-radius:18px;margin:14px 0 10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#now{margin:14px 0;min-height:84px}
+#title{font-weight:800;font-size:20px;line-height:1.25}
+#bar{height:6px;border-radius:3px;background:var(--card);margin-top:10px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--hot)}
+#msg{background:var(--hot);color:var(--hotink);padding:10px 14px;border-radius:12px;margin:10px 0;font-weight:600}
+[hidden]{display:none!important}
+details{background:var(--card);border-radius:16px;padding:4px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:800;padding:11px 0}
+label{display:block;font-weight:600;margin:12px 0}
+input[type=text],select{width:100%;border:2px solid currentColor;border-radius:10px;padding:8px 10px;background:var(--sky);margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;min-height:22px;accent-color:var(--hot)}
+code{overflow-wrap:anywhere;font-size:14px;font-weight:700}
+ol{padding-left:20px}li{margin:6px 0}
+#songs{list-style:none;padding:0;margin:0 0 10px}#songs li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#songs button{background:var(--sky);flex:none;width:76px}#songs small{display:block}
+.hot{background:var(--hot)!important;color:var(--hotink)}
+details a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>LIFTED</h1><div class="freq">77.7 FM<br>Vice City</div></div>
+<button id="car" aria-label="Get in or out of the car">
+<svg viewBox="0 0 600 270" aria-hidden="true">
+<circle id="orb" cx="455" cy="92" r="58"/>
+<path fill="var(--far)" d="M0 225V150h50v-34h46v60h36V96h52v66h40v-28h58v50h54v-74h40v90h50v-46h62v32h40v-62h40v106z"/>
+<g fill="none" stroke="var(--road)" stroke-width="9" stroke-linecap="round"><path d="M62 226Q74 140 54 72"/><path d="M54 72Q20 50 2 84M54 72Q30 26 0 40M54 72Q62 24 98 26M54 72Q96 48 116 82M54 72Q82 80 92 114"/></g>
+<rect y="225" width="600" height="45" fill="var(--road)"/><path d="M20 250h70M150 250h70M280 250h70M410 250h70M540 250h50" stroke="#ffd766" stroke-width="5"/>
+<g id="body"><path fill="var(--hot)" d="M110 205q-8-40 18-46l92-9 46-42q8-7 20-7h108q14 0 22 9l34 38 74 9q22 4 22 30v18z"/><path fill="var(--card)" d="M244 150l34-32q5-5 12-5h42v37zM344 113h46q9 0 14 6l26 31h-86z"/><path d="M118 180h424" stroke="var(--card)" stroke-width="5"/><rect x="528" y="164" width="16" height="12" rx="4" fill="#fff6c8"/><path d="M338 156v46M352 166h18" stroke="var(--ink)" stroke-opacity=".45" stroke-width="4"/></g>
+<g><circle cx="190" cy="212" r="32" fill="#120f18"/><circle cx="460" cy="212" r="32" fill="#120f18"/><g fill="none" stroke="#f4e6b8" stroke-width="4"><circle cx="190" cy="212" r="18"/><circle cx="460" cy="212" r="18"/><path d="M190 194v36M172 212h36M177 199l26 26M203 199l-26 26M460 194v36M442 212h36M447 199l26 26M473 199l-26 26"/></g></g>
+</svg></button>
+<div id="msg" role="status" hidden></div>
+<button id="go">Get in the car</button>
+<div class="row"><button id="mode">Switch to night</button><button id="dj">Lázaro, talk</button><button id="skip">Skip</button></div>
+<div id="now" aria-live="polite"><div id="title">Lázaro is warming up the mic</div><div id="sub">Connect Spotify below to load the songs.</div><div id="bar"><i></i></div></div>
+
+<details id="setup"><summary>Connect Spotify</summary>
+<div id="filewarn" hidden><b>This page is open as a file, so Spotify sign-in can't work yet.</b> On a computer, put index.html in a folder, open a terminal there, run <code>python3 -m http.server 8000</code> (on Windows, <code>py -m http.server 8000</code>), then visit <code>http://127.0.0.1:8000/</code>. For a phone, upload it to a free web host with an https address.</div>
+<ol>
+<li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify's developer dashboard</a> and create an app. Any name works. Tick Web API. You need Spotify Premium.</li>
+<li>Paste this as the Redirect URI, exactly: <br><code id="redir"></code> <button id="copy">Copy</button></li>
+<li>Copy the app's Client ID into the box below. Don't share the Client Secret; this page never needs it.</li>
+</ol>
+<label>Client ID<input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Playlist link<input type="text" id="pl"></label>
+<div class="row"><button id="login" class="hot">Connect</button><button id="reload">Reload songs</button><button id="logout">Disconnect</button></div><br>
+</details>
+<details><summary>Station settings</summary>
+<label>Lázaro talks<select id="every"><option value="1">After every song</option><option value="2">Every 2 songs</option><option value="3">Every 3 songs</option><option value="5">Every 5 songs</option><option value="0">Only when I ask</option></select></label>
+<label>His voice<select id="voice"></select></label>
+<label class="chk"><input type="checkbox" id="live">Keep the broadcast moving while I'm out of the car</label>
+<p>Keyboard: Space gets in or out, N switches day and night, D makes Lázaro talk, right arrow skips.</p>
+</details>
+<details><summary id="songhead">Songs</summary><p>Tap a button to move a song between Day, Night and Off.</p><ul id="songs"></ul></details>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), API='https://api.spotify.com/v1';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lifted.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lifted.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('lifted.'+k)}catch{}}};
+
+/* ---------- which song plays when ---------- */
+const DAY=["FLEX","Ooh Ahh","HOLY SMOKE!","GTA 6","WILLY","Murci Mercy","Trap Lambada","33024","Boats","GOLF COURSE MEETINGS","Hey Mama","BAND$","Bankroll","Mula","ROCKSTAR","Forever","Been There","Look!","7 Gold Chains","Permanent","Rooftop Freestyle","Rocky Road Pt. 2","Good Lord","PARABOLIC!","Been About It","Whatchu Mean","Brick for Brick","Of Course"];
+const NIGHT=["LORD FORGIVE ME","NARCOS","HUMAN","HIGH LIFE","LIAR","10 Feet Down","CAREFUL","HIDE & SEEK","NO FRIENDS","MAYBE","Superstar","Confidence","9's Til 5","Mafia","Credit Cards","22","Dirt","Big Rank","Uh Huh","Die For Me","RESPECT","How We Coming","Sinful","Green Card","Praying Hands","SECOND SAMUEL","Practice","Welcome to America"];
+const CUT=["MOB TIES","Solstice Baby","RODEO","NEVER BEEN AVERAGE"];
+
+/* ---------- Lázaro's script. Edit freely. {n} is his bullet count, which only ever goes up. ---------- */
+const ID={d:"You're lifted. Seventy seven point seven, Vice City. I'm Lázaro. I was dead once. It didn't take.",n:"Seventy seven point seven, LIFTED FM. It's late. I'm Lázaro. If you're still driving, you're either working or running. Stay with me."};
+const LINES={d:[
+"Good morning, Vice City! They shot me {n} times and I still showed up to work. What's your excuse?",
+"This is LIFTED FM, broadcasting from beautiful Hamlet, in between a tire shop and another tire shop.",
+"Somebody asked me, Lázaro, why seventy seven point seven? Because it's a holy number. Also it used to be my safe code. Do not write that down.",
+"Shout out to my cousin Beto, who found a job, a wife, and my jacket. Beto, bring back the jacket.",
+"Doctor said I was gone for four minutes. I say it was eleven. He has the paperwork, I have the microphone.",
+"If you just stole that car, I'm not judging. But put on your seat belt, and think about who you're becoming.",
+"Traffic report! There's traffic. It's Vice City. Somebody drove a boat onto the highway again.",
+"Reminder, my friends. You can't outrun your past. But in the left lane, you can get a pretty good head start.",
+"They took {n} bullets out of me. The hospital let me keep them. I made a wind chime. It's very peaceful.",
+"I got out. You can get out too. Not of the car. Finish the song first.",
+"To the gentleman who drove an excavator through my old house. I forgive you. The kitchen needed opening up.",
+"My mother listens every day. She has two notes. Less yelling, and get married."],
+n:[
+"This one goes out to everybody who didn't make it to the weekend. I still say your names. Every night, all of them.",
+"People ask if I miss it. I miss the people. I don't miss the phone ringing at four in the morning.",
+"I counted {n} scars tonight. I used to count money. This takes less time, and I sleep better.",
+"Caller on line one won't say his name. That's okay. I didn't say mine for ten years.",
+"Terro, I know it's you calling. No, I'm not coming back. No, I can't help you find a bigger house.",
+"If you did something tonight you can't put down, pull over a minute. The road will wait. So will He.",
+"I saw a kid today with fresh ink on his neck. I told him, first removal is free. He laughed. They always laugh the first time.",
+"You know what's loud? A quiet house, after you change your life. Nobody warns you about that part.",
+"The night I got out, they left me in the street behind a gun shop. A lady I never met held my hand. Whoever you are, this is your station.",
+"It's dark out there, Vice City. Turn your lights on. I mean that both ways.",
+"I used to drive these streets looking for somebody. Now I drive them looking for somebody. It's different. Trust me, it's different.",
+"I can't tell you it gets easy. I can tell you I'm still here, and I was a very bad bet."]};
+const ADS=[
+"Second Skin Tattoo Removal, in Hamlet. Owned by me, Lázaro. Did you get a name? A number? A whole face? We can help. I've been my own customer for nine years, and we're almost down to the eyebrows.",
+"This hour is brought to you by Honest Eddie's Pre-Owned Autos. Every car comes with a title. We're not saying whose.",
+"Are you a witness? Would you rather not be? Sunset Relocation. New town, new name, same furniture. Ask about our weekend rates.",
+"Mama Chela's Pupusas, open until the police come. Buy four, get one free, and don't ask about the back room. It's a chapel. Everybody always thinks it's something else."];
+const INTRO={"welcometoamerica":"I came to this country with one shoe and a cousin. They sent the cousin back. This next one, listen to all of it.","mula":"I used to have so much money I had to hide it in the walls. The walls didn't love me either. Here's one about that.","howwecoming":"I had a cousin who rode with me everywhere. There's an empty seat now. This one's for him.","flex":"South Florida, stand up! Unless you're driving. Then stay exactly where you are.","lordforgiveme":"I've said these three words more than my own name.","brickforbrick":"This next one is about bricks. No, not those. Relax.","gta6":"They told us we'd be waiting for this forever. Look at us now."};
+
+const norm=s=>s.toLowerCase().replace(/\$/g,'s').replace(/[\(\[].*?[\)\]]/g,'').replace(/\s-\s.*$/,'').replace(/\band\b/g,'').normalize('NFD').replace(/[^a-z0-9]/g,'');
+const table=[[DAY,'d'],[NIGHT,'n'],[CUT,'x']].flatMap(([l,b])=>l.map(t=>[norm(t),b]));
+const guess=name=>{const k=norm(name);return (table.find(t=>t[0]===k)||table.find(t=>t[0].length>4&&k.startsWith(t[0]))||[])[1]};
+
+/* ---------- state ---------- */
+let cfg=store.get('cfg',{cid:'',pl:'https://open.spotify.com/playlist/2wJdqtLDEoLkc3qQsWh1cG',every:2,voice:'',live:false});
+let tok=store.get('tok',null), songs=store.get('songs',[]), place=store.get('place',{}), shots=store.get('shots',3);
+let mode=store.get('mode','d'), inCar=false, busy=false, gen=0, since=0, sentEnd=0, cmdAt=0, foreign=false, polling=false;
+const st={d:{q:[],i:0,pos:0,left:0,met:false},n:{q:[],i:0,pos:0,left:0,met:false}};
+let clock=null; /* {pos,at,run} for the song on air */
+const cur=()=>st[mode].q[st[mode].i];
+const posNow=()=>clock?clock.pos+(clock.run?performance.now()-clock.at:0):0;
+const band=s=>place[s.uri]??guess(s.name);
+const say=(m)=>{$('msg').hidden=!m;$('msg').textContent=m||''};
+
+/* ---------- queue ---------- */
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function fill(m){const s=st[m],pool=songs.filter(x=>band(x)===m);if(!pool.length)return;
+ while(s.q.length-s.i<30){let b=shuffle(pool);if(b.length>1&&s.q.length&&b[0].uri===s.q.at(-1).uri)b.push(b.shift());s.q.push(...b)}}
+function requeue(){for(const m of['d','n']){const s=st[m],c=s.q[s.i];const keep=c&&band(c)===m;s.q=keep?[c]:[];s.i=0;if(!keep)s.pos=0;fill(m)}}
+
+/* ---------- Spotify sign-in (PKCE, no secret) ---------- */
+const redirect=location.origin+location.pathname;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){readCfg();if(!/^[0-9a-f]{32}$/i.test(cfg.cid))return say('That Client ID looks wrong. It should be 32 letters and numbers.');
+ const v=b64(crypto.getRandomValues(new Uint8Array(48))),state=b64(crypto.getRandomValues(new Uint8Array(12)));store.set('pkce',{v,state});
+ const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cfg.cid,response_type:'code',redirect_uri:redirect,state,code_challenge_method:'S256',code_challenge:c,scope:'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative'})}
+async function token(p){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.cid,...p})});
+ if(!r.ok){if(r.status===400&&p.grant_type==='refresh_token'){tok=null;store.del('tok')}throw Error('Spotify sign-in failed. Check the Client ID and Redirect URI, then connect again.')}
+ const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,x:Date.now()+(j.expires_in-60)*1000};store.set('tok',tok)}
+let refreshing=null;
+const refresh=()=>refreshing??=token({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>refreshing=null);
+async function api(method,path,body,retry=true){if(!tok)throw Error('Connect Spotify first.');if(Date.now()>tok.x)await refresh();
+ const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+tok.a,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===401&&retry){await refresh();return api(method,path,body,false)}
+ if(r.status===204)return null;const t=await r.text();let j=null;try{j=JSON.parse(t)}catch{}
+ if(!r.ok){const e=Error(r.status===429?'Spotify asked for a short break. Try again in a minute.':(j?.error?.message||'Spotify error '+r.status));e.status=r.status;throw e}return j}
+
+async function load(){const id=(cfg.pl.match(/playlist[\/:]([A-Za-z0-9]+)/)||[])[1];if(!id)return say('Paste the full Spotify playlist link.');
+ $('sub').textContent='Loading songs';const out=[];
+ for(let o=0;;o+=50){const j=await api('GET',`/playlists/${id}/items?limit=50&offset=${o}`);
+  for(const x of j.items||[]){const t=x.item||x.track;if(t?.uri?.startsWith('spotify:track:'))out.push({uri:t.uri,name:t.name,by:(t.artists||[]).map(a=>a.name).join(', '),ms:t.duration_ms})}
+  if(!j.next)break}
+ songs=[...new Map(out.map(s=>[s.uri,s])).values()];store.set('songs',songs);requeue();draw();
+ const u=songs.filter(s=>!band(s)).length;say(u?`${u} song${u>1?'s need':' needs'} a spot. Open Songs and pick Day or Night.`:'')}
+
+/* ---------- playing ---------- */
+async function play(g){const s=st[mode];fill(mode);if(!cur())throw Error(`No ${mode==='d'?'day':'night'} songs loaded yet.`);
+ const list=s.q.slice(s.i,s.i+30);const body={uris:list.map(x=>x.uri),position_ms:Math.floor(s.pos)};cmdAt=performance.now();
+ try{await api('PUT','/me/player/play',body)}catch(e){
+  if(e.status!==404)throw e;
+  const d=((await api('GET','/me/player/devices'))?.devices||[]).filter(x=>x.id&&!x.is_restricted);const v=d.find(x=>x.is_active)||d[0];
+  if(!v)throw Error('Open the Spotify app, play any song for a second, then come back and try again.');
+  await api('PUT','/me/player/play?device_id='+encodeURIComponent(v.id),body)}
+ if(g!==gen){if(!inCar)await api('PUT','/me/player/pause').catch(()=>{});return}
+ sentEnd=s.i+list.length-1;foreign=false;clock={pos:s.pos,at:performance.now(),run:true};cmdAt=performance.now();say('');draw();setTimeout(poll,1500)}
+const hush=async()=>{cmdAt=performance.now();if(clock)clock={pos:posNow(),at:0,run:false};if(tok)try{await api('PUT','/me/player/pause')}catch(e){if(e.status!==403&&e.status!==404)throw e}};
+const next=()=>{const s=st[mode];s.i++;s.pos=0;fill(mode);if(s.i>60){s.q.splice(0,s.i);sentEnd-=s.i;s.i=0}};
+
+let lock=null;const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}};
+function fail(e){busy=false;inCar=false;if(clock)clock.run=false;say(e.message||'Something went wrong.');draw()}
+
+async function getIn(){if(!tok||!songs.length){$('setup').open=true;$('setup').scrollIntoView({behavior:'smooth'});return say('Connect Spotify first, then get in.')}
+ const g=++gen,s=st[mode];inCar=true;unlock();awake(true);fill(mode);
+ if(cfg.live&&s.left){s.pos+=Date.now()-s.left;while(cur()&&s.pos>=cur().ms){const p=s.pos-cur().ms;next();s.pos=p}}
+ s.left=0;draw();
+ try{if(!s.met&&+cfg.every){s.met=true;busy=true;await hush();await speak(ID[mode]);if(g!==gen)return;busy=false}await play(g)}catch(e){if(g===gen)fail(e)}}
+async function getOut(){const s=st[mode];gen++;inCar=false;if(!busy&&!foreign)s.pos=posNow();s.left=Date.now();busy=false;quiet();awake(false);draw();try{await hush()}catch(e){say(e.message)}draw()}
+async function flip(){const was=inCar,s=st[mode];if(was&&!busy&&!foreign)s.pos=posNow();if(was)s.left=Date.now();
+ gen++;busy=false;quiet();mode=mode==='d'?'n':'d';store.set('mode',mode);clock=null;since=0;draw();if(was)getIn()}
+async function skip(){if(!inCar)return;const g=++gen;busy=false;quiet();next();draw();try{await play(g)}catch(e){fail(e)}}
+
+/* one DJ break. ended = the song on air has finished */
+async function talk(ended){const g=++gen,was=inCar&&!foreign;unlock();
+ if(was){if(ended)next();else st[mode].pos=posNow();busy=true}
+ since=0;const text=pick(ended);draw();
+ try{if(was)await hush();await speak(text);if(g!==gen)return;busy=false;if(was)await play(g);else draw()}catch(e){if(g===gen)fail(e)}}
+const bags={};
+const deal=(k,a)=>{if(!bags[k]?.length)bags[k]=shuffle(a);return bags[k].pop()};
+function pick(ended){const k=cur()&&norm(cur().name),hit=ended&&k&&Object.keys(INTRO).find(x=>k.startsWith(x));if(hit)return INTRO[hit];
+ const t=Math.random()<.22?deal('ad',ADS):deal(mode,LINES[mode]);if(t.includes('{n}')){shots+=1+(Math.random()*2|0);store.set('shots',shots)}return t.replace('{n}',shots)}
+
+/* ---------- voice ---------- */
+const syn=window.speechSynthesis;let speaking='',stopTalk=null,primed=false;
+function unlock(){if(primed||!syn)return;primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}
+function quiet(){speaking='';syn?.cancel();stopTalk?.()}
+function speak(text){quiet();speaking=text;draw();return new Promise(done=>{let t,over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);stopTalk=null;if(speaking===text)speaking='';draw();done()};stopTalk=end;
+ t=setTimeout(()=>{syn?.cancel();end()},4000+text.length*(syn&&syn.getVoices().length?110:55));
+ if(!syn||!syn.getVoices().length)return;
+ const u=new SpeechSynthesisUtterance(text);window._u=u;const v=syn.getVoices().find(v=>v.voiceURI===cfg.voice);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+ u.rate=mode==='d'?1.05:.88;u.pitch=mode==='d'?.9:.75;u.onend=end;u.onerror=end;setTimeout(()=>{if(!over)syn.speak(u)},80)})}
+function voices(){if(!syn)return;const v=syn.getVoices().filter(v=>/^(en|es)/i.test(v.lang)).sort((a,b)=>a.lang.localeCompare(b.lang));
+ $('voice').replaceChildren(new Option('Phone or computer default',''),...v.map(x=>new Option(`${x.name} (${x.lang})`,x.voiceURI)));$('voice').value=cfg.voice;if($('voice').selectedIndex<0)$('voice').value=''}
+if(syn){voices();syn.onvoiceschanged=voices}
+
+/* ---------- keep in step with Spotify ---------- */
+async function poll(){if(!tok||!inCar||busy||polling)return;polling=true;const g=gen,t0=performance.now();
+ try{const p=await api('GET','/me/player');if(g!==gen||busy||t0-cmdAt<1200)return;
+  if(!p?.item||!p.is_playing){if(performance.now()-cmdAt>5000){if(!foreign)st[mode].pos=p?.progress_ms??posNow();st[mode].left=Date.now();inCar=false;gen++;if(clock)clock={pos:st[mode].pos,at:0,run:false};awake(false);draw()}return}
+  const s=st[mode],uris=[p.item.uri,p.item.linked_from?.uri];let k=-1;for(let j=s.i;j<s.q.length&&j<=sentEnd;j++)if(uris.includes(s.q[j].uri)||s.q[j].name===p.item.name){k=j;break}
+  foreign=k<0;if(k>s.i){since+=k-s.i;s.i=k}
+  clock={pos:p.progress_ms+(performance.now()-t0)/2,at:performance.now(),run:true};draw(foreign?p.item.name:'')}
+ catch(e){if(e.status===429)say(e.message)}finally{polling=false}}
+setInterval(poll,5000);
+setInterval(()=>{const c=cur();if(c&&!foreign)$('bar').firstChild.style.width=Math.min(100,(inCar&&!busy?posNow():st[mode].pos)/c.ms*100)+'%';
+ if(!inCar||busy||foreign||!clock?.run||!c||c.ms-posNow()>700)return;
+ const s=st[mode];if(+cfg.every&&since+1>=+cfg.every)talk(true);else if(s.i>=sentEnd){const g=++gen;next();play(g).catch(fail)}
+ else if(posNow()>c.ms+300){since++;s.i++;s.pos=0;fill(mode);clock={pos:0,at:performance.now(),run:true};draw();setTimeout(poll,1500)}},200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(inCar)awake(true)}});
+
+/* ---------- screen ---------- */
+function draw(other){const h=document.documentElement;h.dataset.mode=mode;h.classList.toggle('in',inCar);h.classList.toggle('live',inCar&&!busy);
+ $('go').textContent=inCar?'Get out of the car':'Get in the car';$('mode').textContent=mode==='d'?'Switch to night':'Switch to day';
+ const c=cur();if(speaking){$('title').textContent='Lázaro is on the mic';$('sub').textContent=speaking}
+ else if(other){$('title').textContent=other;$('sub').textContent='Playing from Spotify, not the station. Tap Skip to go back to LIFTED.'}
+ else if(c){$('title').textContent=c.name;$('sub').textContent=c.by+(inCar?'':' · paused')}
+ else{$('title').textContent='Lázaro is warming up the mic';$('sub').textContent=tok?'Tap Reload songs below.':'Connect Spotify below to load the songs.'}
+ $('setup').firstElementChild.textContent=tok?'Spotify is connected':'Connect Spotify'}
+function list(){const n=b=>songs.filter(s=>band(s)===b).length;$('songhead').textContent=songs.length?`Songs: ${n('d')} day, ${n('n')} night, ${songs.length-n('d')-n('n')} off`:'Songs';
+ $('songs').replaceChildren(...songs.map(s=>{const li=document.createElement('li'),a=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('button'),v=band(s);
+  a.textContent=s.name;sm.textContent=s.by;a.append(sm);b.textContent={d:'Day',n:'Night',x:'Off'}[v]||'Pick';if(!v)b.className='hot';b.setAttribute('aria-label',`${s.name}: ${b.textContent}. Change`);
+  b.onclick=()=>{place[s.uri]={d:'n',n:'x',x:'d'}[v]||'d';store.set('place',place);
+   for(const m of['d','n']){const t=st[m];if(m===mode&&inCar)continue;const c=t.q[t.i];t.q=c&&band(c)===m?[c]:[];if(!t.q.length)t.pos=0;t.i=0;fill(m)}
+   if(inCar){const t=st[mode];t.q.length=Math.min(t.q.length,sentEnd+1);t.q=t.q.filter((x,j)=>j<=t.i||band(x)===mode);sentEnd=t.i;fill(mode)}
+   list();if(!inCar)draw();$('songs').children[songs.indexOf(s)]?.querySelector('button').focus()};li.append(a,b);return li}))}
+function readCfg(){cfg={cid:$('cid').value.trim(),pl:$('pl').value.trim(),every:+$('every').value,voice:$('voice').value,live:$('live').checked};store.set('cfg',cfg)}
+$('cid').value=cfg.cid;$('pl').value=cfg.pl;$('every').value=cfg.every;$('live').checked=cfg.live;
+for(const i of['cid','pl','every','voice','live'])$(i).addEventListener('change',readCfg);
+const toggle=()=>inCar?getOut():getIn();
+$('go').onclick=toggle;$('car').onclick=toggle;$('mode').onclick=flip;$('skip').onclick=skip;$('dj').onclick=()=>talk(false);
+$('login').onclick=login;$('reload').onclick=()=>{readCfg();load().then(list).catch(e=>say(e.message))};
+$('logout').onclick=async()=>{if(inCar)await getOut();tok=null;store.del('tok');draw()};
+$('redir').textContent=redirect;$('copy').onclick=()=>navigator.clipboard.writeText(redirect).then(()=>$('copy').textContent='Copied',()=>say('Select the address and copy it by hand.'));
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|SUMMARY/.test(e.target.tagName))return;
+ if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target.id!=='go'&&e.target.id!=='car')return;e.preventDefault();toggle()}
+ else if(e.key.toLowerCase()==='n')flip();else if(e.key.toLowerCase()==='d')talk(false);else if(e.key==='ArrowRight')skip()});
+addEventListener('keyup',e=>{if(e.code==='Space'&&/^(go|car)$/.test(e.target.id))e.preventDefault()});
+if(!/^https?:$/.test(location.protocol)){$('filewarn').hidden=false;$('redir').textContent='(open the page from a web address first)';$('login').disabled=true}
+else if(location.hostname==='localhost')say('Use http://127.0.0.1 in place of localhost. Spotify does not accept localhost.');
+requeue();draw();list();
+(async()=>{const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;history.replaceState(null,'',location.pathname);const p=store.get('pkce',null);store.del('pkce');
+ try{if(q.has('error'))throw Error('Spotify sign-in was cancelled.');if(!p||q.get('state')!==p.state)throw Error('That sign-in expired. Tap Connect again.');
+ await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:p.v});draw();await load();list()}catch(e){say(e.message);$('setup').open=true}})();
+}
+</script>
+</body>
+</html>
