@@ -40,8 +40,12 @@ input[type=text],select{width:100%;border:2px solid currentColor;border-radius:1
 .chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;min-height:22px;accent-color:var(--hot)}
 code{overflow-wrap:anywhere;font-size:14px;font-weight:700}
 ol{padding-left:20px}li{margin:6px 0}
-#songs{list-style:none;padding:0;margin:0 0 10px}#songs li{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#songs button{background:var(--sky);flex:none;width:76px}#songs small{display:block}
+#songs{list-style:none;padding:0;margin:0 0 10px}#songs button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--sky)}#songs small{display:block;font-weight:400}#songs b{flex:none;padding:2px 8px;border-radius:8px}
+button:disabled{opacity:.45;cursor:default}.wide{width:100%}
+dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:18px 16px 24px;background:var(--sky);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog .top{align-items:start}dialog h2{margin:0}dialog h3{margin:20px 0 4px;font-size:18px}dialog p{margin:4px 0 10px}dialog .row{margin-top:10px}
+.trim{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px 6px;align-items:center}.trim label{margin:0}.trim input{margin:0;text-align:center;padding:8px 2px}.trim button{padding:8px}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}}
 .hot{background:var(--hot)!important;color:var(--hotink)}
 details a{color:inherit}
 </style>
@@ -60,8 +64,8 @@ details a{color:inherit}
 </svg></button>
 <div id="msg" role="status" hidden></div>
 <button id="go">Get in the car</button>
-<div class="row"><button id="mode">Switch to night</button><button id="dj">Lázaro, talk</button><button id="skip">Skip</button></div>
-<div id="now" aria-live="polite"><div id="title">Lázaro is warming up the mic</div><div id="sub">Connect Spotify below to load the songs.</div><div id="bar"><i></i></div></div>
+<div class="row"><button id="mode">Switch to night</button><button id="edit">Edit song</button><button id="skip">Skip</button></div>
+<div id="now" aria-live="polite"><div id="title">Nothing on air yet</div><div id="sub">Connect Spotify below to load the songs.</div><div id="bar"><i></i></div></div>
 
 <details id="setup"><summary>Connect Spotify</summary>
 <div id="filewarn" hidden><b>This page is open as a file, so Spotify sign-in can't work yet.</b> On a computer, put index.html in a folder, open a terminal there, run <code>python3 -m http.server 8000</code> (on Windows, <code>py -m http.server 8000</code>), then visit <code>http://127.0.0.1:8000/</code>. For a phone, upload it to a free web host with an https address.</div>
@@ -74,80 +78,75 @@ details a{color:inherit}
 <label>Playlist link<input type="text" id="pl"></label>
 <div class="row"><button id="login" class="hot">Connect</button><button id="reload">Reload songs</button><button id="logout">Disconnect</button></div><br>
 </details>
+<details><summary id="songhead">Songs and intros</summary><p id="counts"></p><ul id="songs"></ul></details>
+<details><summary>Save for good</summary>
+<p><b id="pub"></b></p>
+<p>Your intros and trims are kept in this browser. To make them permanent, save the station file and upload it to your GitHub project next to index.html. The page then loads it on any device. Anyone with the address could hear the intros.</p>
+<div class="row"><button id="save" class="hot">Save station file</button><button id="loadf">Load a station file</button></div><input type="file" id="pickj" accept=".json,application/json" hidden>
+<p>The file must be named <code>station.json</code>. If your phone names it something like station (1).json, delete the old download and save again.</p></details>
 <details><summary>Station settings</summary>
-<label>Lázaro talks<select id="every"><option value="1">After every song</option><option value="2">Every 2 songs</option><option value="3">Every 3 songs</option><option value="5">Every 5 songs</option><option value="0">Only when I ask</option></select></label>
-<label>His voice<select id="voice"></select></label>
+<label>Play my intros<select id="intro"><option value="on">Every time</option><option value="half">About half the time</option><option value="off">Never</option></select></label>
+<label class="chk"><input type="checkbox" id="radio">Make my voice sound like radio</label>
 <label class="chk"><input type="checkbox" id="live">Keep the broadcast moving while I'm out of the car</label>
-<p>Keyboard: Space gets in or out, N switches day and night, D makes Lázaro talk, right arrow skips.</p>
+<p>Keyboard: Space gets in or out, N switches day and night, E edits the song, right arrow skips.</p>
 </details>
-<details><summary id="songhead">Songs</summary><p>Tap a button to move a song between Day, Night and Off.</p><ul id="songs"></ul></details>
 </main>
+<dialog id="editor" aria-labelledby="etitle">
+<div class="top"><div><h2 id="etitle"></h2><div id="eby"></div></div><button id="close">Done</button></div>
+<div class="row seg"><button data-b="d">Day</button><button data-b="n">Night</button><button data-b="x">Off</button></div>
+<h3>Your intro</h3><p id="istate" role="status"></p>
+<button id="rec" class="hot wide">Record intro</button>
+<div class="row"><button id="hear">Listen</button><button id="wipe">Delete</button><button id="file">Choose audio file</button></div><input type="file" id="pickf" accept="audio/*" hidden>
+<h3>Trim the song</h3><p id="here"></p>
+<div class="trim"><label for="start">Start</label><button data-n="s,-500" aria-label="Start half a second earlier">−0.5</button><input type="text" id="start" inputmode="text" autocomplete="off"><button data-n="s,500" aria-label="Start half a second later">+0.5</button><button id="sethere">Start here</button>
+<label for="end">End</label><button data-n="e,-500" aria-label="End half a second earlier">−0.5</button><input type="text" id="end" inputmode="text" autocomplete="off"><button data-n="e,500" aria-label="End half a second later">+0.5</button><button id="endhere">End here</button></div>
+<p id="len"></p>
+<div class="row"><button id="ps">Hear start</button><button id="pe">Hear ending</button><button id="pp">Play</button></div>
+<div class="row"><button id="untrim">Use full song</button><button id="nexted">Next song</button></div>
+</dialog>
 <script>
 {
 const $=i=>document.getElementById(i), API='https://api.spotify.com/v1';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('lifted.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lifted.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('lifted.'+k)}catch{}}};
 
-/* ---------- which song plays when ---------- */
+/* ---------- which song plays when, until you change it in the editor ---------- */
 const DAY=["FLEX","Ooh Ahh","HOLY SMOKE!","GTA 6","WILLY","Murci Mercy","Trap Lambada","33024","Boats","GOLF COURSE MEETINGS","Hey Mama","BAND$","Bankroll","Mula","ROCKSTAR","Forever","Been There","Look!","7 Gold Chains","Permanent","Rooftop Freestyle","Rocky Road Pt. 2","Good Lord","PARABOLIC!","Been About It","Whatchu Mean","Brick for Brick","Of Course"];
 const NIGHT=["LORD FORGIVE ME","NARCOS","HUMAN","HIGH LIFE","LIAR","10 Feet Down","CAREFUL","HIDE & SEEK","NO FRIENDS","MAYBE","Superstar","Confidence","9's Til 5","Mafia","Credit Cards","22","Dirt","Big Rank","Uh Huh","Die For Me","RESPECT","How We Coming","Sinful","Green Card","Praying Hands","SECOND SAMUEL","Practice","Welcome to America"];
 const CUT=["MOB TIES","Solstice Baby","RODEO","NEVER BEEN AVERAGE"];
-
-/* ---------- Lázaro's script. Edit freely. {n} is his bullet count, which only ever goes up. ---------- */
-const ID={d:"You're lifted. Seventy seven point seven, Vice City. I'm Lázaro. I was dead once. It didn't take.",n:"Seventy seven point seven, LIFTED FM. It's late. I'm Lázaro. If you're still driving, you're either working or running. Stay with me."};
-const LINES={d:[
-"Good morning, Vice City! They shot me {n} times and I still showed up to work. What's your excuse?",
-"This is LIFTED FM, broadcasting from beautiful Hamlet, in between a tire shop and another tire shop.",
-"Somebody asked me, Lázaro, why seventy seven point seven? Because it's a holy number. Also it used to be my safe code. Do not write that down.",
-"Shout out to my cousin Beto, who found a job, a wife, and my jacket. Beto, bring back the jacket.",
-"Doctor said I was gone for four minutes. I say it was eleven. He has the paperwork, I have the microphone.",
-"If you just stole that car, I'm not judging. But put on your seat belt, and think about who you're becoming.",
-"Traffic report! There's traffic. It's Vice City. Somebody drove a boat onto the highway again.",
-"Reminder, my friends. You can't outrun your past. But in the left lane, you can get a pretty good head start.",
-"They took {n} bullets out of me. The hospital let me keep them. I made a wind chime. It's very peaceful.",
-"I got out. You can get out too. Not of the car. Finish the song first.",
-"To the gentleman who drove an excavator through my old house. I forgive you. The kitchen needed opening up.",
-"My mother listens every day. She has two notes. Less yelling, and get married."],
-n:[
-"This one goes out to everybody who didn't make it to the weekend. I still say your names. Every night, all of them.",
-"People ask if I miss it. I miss the people. I don't miss the phone ringing at four in the morning.",
-"I counted {n} scars tonight. I used to count money. This takes less time, and I sleep better.",
-"Caller on line one won't say his name. That's okay. I didn't say mine for ten years.",
-"Terro, I know it's you calling. No, I'm not coming back. No, I can't help you find a bigger house.",
-"If you did something tonight you can't put down, pull over a minute. The road will wait. So will He.",
-"I saw a kid today with fresh ink on his neck. I told him, first removal is free. He laughed. They always laugh the first time.",
-"You know what's loud? A quiet house, after you change your life. Nobody warns you about that part.",
-"The night I got out, they left me in the street behind a gun shop. A lady I never met held my hand. Whoever you are, this is your station.",
-"It's dark out there, Vice City. Turn your lights on. I mean that both ways.",
-"I used to drive these streets looking for somebody. Now I drive them looking for somebody. It's different. Trust me, it's different.",
-"I can't tell you it gets easy. I can tell you I'm still here, and I was a very bad bet."]};
-const ADS=[
-"Second Skin Tattoo Removal, in Hamlet. Owned by me, Lázaro. Did you get a name? A number? A whole face? We can help. I've been my own customer for nine years, and we're almost down to the eyebrows.",
-"This hour is brought to you by Honest Eddie's Pre-Owned Autos. Every car comes with a title. We're not saying whose.",
-"Are you a witness? Would you rather not be? Sunset Relocation. New town, new name, same furniture. Ask about our weekend rates.",
-"Mama Chela's Pupusas, open until the police come. Buy four, get one free, and don't ask about the back room. It's a chapel. Everybody always thinks it's something else."];
-const INTRO={"welcometoamerica":"I came to this country with one shoe and a cousin. They sent the cousin back. This next one, listen to all of it.","mula":"I used to have so much money I had to hide it in the walls. The walls didn't love me either. Here's one about that.","howwecoming":"I had a cousin who rode with me everywhere. There's an empty seat now. This one's for him.","flex":"South Florida, stand up! Unless you're driving. Then stay exactly where you are.","lordforgiveme":"I've said these three words more than my own name.","brickforbrick":"This next one is about bricks. No, not those. Relax.","gta6":"They told us we'd be waiting for this forever. Look at us now."};
-
 const norm=s=>s.toLowerCase().replace(/\$/g,'s').replace(/[\(\[].*?[\)\]]/g,'').replace(/\s-\s.*$/,'').replace(/\band\b/g,'').normalize('NFD').replace(/[^a-z0-9]/g,'');
 const table=[[DAY,'d'],[NIGHT,'n'],[CUT,'x']].flatMap(([l,b])=>l.map(t=>[norm(t),b]));
 const guess=name=>{const k=norm(name);return (table.find(t=>t[0]===k)||table.find(t=>t[0].length>4&&k.startsWith(t[0]))||[])[1]};
 
 /* ---------- state ---------- */
-let cfg=store.get('cfg',{cid:'',pl:'https://open.spotify.com/playlist/2wJdqtLDEoLkc3qQsWh1cG',every:2,voice:'',live:false});
-let tok=store.get('tok',null), songs=store.get('songs',[]), place=store.get('place',{}), shots=store.get('shots',3);
-let mode=store.get('mode','d'), inCar=false, busy=false, gen=0, since=0, sentEnd=0, cmdAt=0, foreign=false, polling=false;
-const st={d:{q:[],i:0,pos:0,left:0,met:false},n:{q:[],i:0,pos:0,left:0,met:false}};
+let cfg={cid:'',pl:'https://open.spotify.com/playlist/2wJdqtLDEoLkc3qQsWh1cG',live:false,intro:'on',radio:true,...store.get('cfg',{})};
+let tok=store.get('tok',null), songs=store.get('songs',[]);
+let mode=store.get('mode','d'), inCar=false, busy=false, gen=0, sentEnd=0, cmdAt=0, foreign=false, polling=false, introOn=false;
+const fresh=()=>({q:[],i:0,pos:0,left:0,top:true}), st={d:fresh(),n:fresh()};
 let clock=null; /* {pos,at,run} for the song on air */
 const cur=()=>st[mode].q[st[mode].i];
 const posNow=()=>clock?clock.pos+(clock.run?performance.now()-clock.at:0):0;
-const band=s=>place[s.uri]??guess(s.name);
-const say=(m)=>{$('msg').hidden=!m;$('msg').textContent=m||''};
+const say=m=>{$('msg').hidden=!m;$('msg').textContent=m||''};
+
+/* ---------- your edits. lib[uri] = {name,band,start,end,clip,t}. Kept in this browser, and in station.json once you publish it ---------- */
+let lib={}, published={};
+const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('lifted',1);r.onupgradeneeded=()=>r.result.createObjectStore('lib');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});idb.catch(()=>{});
+const keep=async(uri)=>{const db=await idb;return new Promise((ok,no)=>{const x=db.transaction('lib','readwrite');x.objectStore('lib').put(lib[uri],uri);x.oncomplete=ok;x.onerror=x.onabort=()=>no(x.error)})};
+const readAll=async()=>{const db=await idb;return new Promise((ok,no)=>{const o={},r=db.transaction('lib').objectStore('lib').openCursor();r.onsuccess=()=>{const c=r.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)};r.onerror=()=>no(r.error)})};
+async function edit(s,ch){lib[s.uri]={...lib[s.uri],...ch,name:s.name,t:Date.now()};delete bufs[s.uri];
+ try{await keep(s.uri);navigator.storage?.persist?.()}catch{say('This browser would not save that. Use Save station file before you close the page.')}list()}
+const clean=o=>{const r={};for(const[k,v]of Object.entries(o||{}))if(k.startsWith('spotify:track:')&&v&&typeof v==='object')r[k]={name:String(v.name||''),band:['d','n','x'].includes(v.band)?v.band:undefined,start:Math.max(0,+v.start||0),end:Math.max(0,+v.end||0),clip:typeof v.clip==='string'&&/^data:(audio|video)\//.test(v.clip)?v.clip:null,t:+v.t||0};return r};
+const merge=o=>{for(const[k,v]of Object.entries(o))if(!lib[k]||v.t>lib[k].t)lib[k]=v};
+const unpublished=()=>Object.entries(lib).filter(([k,v])=>v.t>(published[k]?.t||0)).length;
+const rec=s=>lib[s.uri]||{};
+const band=s=>rec(s).band||guess(s.name);
+const S=s=>Math.min(rec(s).start||0,s.ms-1000), E=s=>{const e=rec(s).end;return e&&e>S(s)&&e<s.ms?e:s.ms};
+const hasIntro=s=>!!rec(s).clip&&cfg.intro!=='off';
 
 /* ---------- queue ---------- */
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function fill(m){const s=st[m],pool=songs.filter(x=>band(x)===m);if(!pool.length)return;
  while(s.q.length-s.i<30){let b=shuffle(pool);if(b.length>1&&s.q.length&&b[0].uri===s.q.at(-1).uri)b.push(b.shift());s.q.push(...b)}}
-function requeue(){for(const m of['d','n']){const s=st[m],c=s.q[s.i];const keep=c&&band(c)===m;s.q=keep?[c]:[];s.i=0;if(!keep)s.pos=0;fill(m)}}
+function requeue(){for(const m of['d','n']){const s=st[m],c=s.q[s.i],ok=c&&band(c)===m;s.q=ok?[c]:[];s.i=0;if(!ok)s.top=true;fill(m)}}
 
 /* ---------- Spotify sign-in (PKCE, no secret) ---------- */
 const redirect=location.origin+location.pathname;
@@ -166,112 +165,154 @@ async function api(method,path,body,retry=true){if(!tok)throw Error('Connect Spo
  if(r.status===401&&retry){await refresh();return api(method,path,body,false)}
  if(r.status===204)return null;const t=await r.text();let j=null;try{j=JSON.parse(t)}catch{}
  if(!r.ok){const e=Error(r.status===429?'Spotify asked for a short break. Try again in a minute.':(j?.error?.message||'Spotify error '+r.status));e.status=r.status;throw e}return j}
-
 async function load(){const id=(cfg.pl.match(/playlist[\/:]([A-Za-z0-9]+)/)||[])[1];if(!id)return say('Paste the full Spotify playlist link.');
  $('sub').textContent='Loading songs';const out=[];
  for(let o=0;;o+=50){const j=await api('GET',`/playlists/${id}/items?limit=50&offset=${o}`);
   for(const x of j.items||[]){const t=x.item||x.track;if(t?.uri?.startsWith('spotify:track:'))out.push({uri:t.uri,name:t.name,by:(t.artists||[]).map(a=>a.name).join(', '),ms:t.duration_ms})}
   if(!j.next)break}
- songs=[...new Map(out.map(s=>[s.uri,s])).values()];store.set('songs',songs);requeue();draw();
+ songs=[...new Map(out.map(s=>[s.uri,s])).values()];store.set('songs',songs);requeue();draw();list();
  const u=songs.filter(s=>!band(s)).length;say(u?`${u} song${u>1?'s need':' needs'} a spot. Open Songs and pick Day or Night.`:'')}
 
+/* ---------- your voice: recorded clip, silence trimmed, levelled, optional radio sound ---------- */
+let ctx=null,src=null;const bufs={};
+const unlock=()=>{try{ctx??=new (window.AudioContext||webkitAudioContext)();if(ctx.state!=='running')ctx.resume()}catch{}};
+async function buffer(uri){if(bufs[uri])return bufs[uri];const bin=atob(lib[uri].clip.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ const b=await ctx.decodeAudioData(a.buffer),d=b.getChannelData(0),w=Math.floor(b.sampleRate/50),lv=[];
+ for(let i=0;i+w<=d.length;i+=w){let s=0;for(let j=i;j<i+w;j++)s+=d[j]*d[j];lv.push(Math.sqrt(s/w))}
+ const top=Math.max(...lv,1e-6),loud=lv.filter(x=>x>top*.2),lvl=loud.reduce((x,y)=>x+y,0)/loud.length;let i0=lv.findIndex(x=>x>top*.06),i1=lv.length-1;while(i1>i0&&lv[i1]<=top*.06)i1--;
+ const from=Math.max(0,i0*.02-.1),to=Math.min(b.duration,(i1+1)*.02+.2);return bufs[uri]={b,from,len:to-from,gain:Math.min(12,.2/lvl)}}
+function quiet(){introOn=false;try{src?.stop()}catch{}src=null}
+async function voice(uri){quiet();unlock();const c=await buffer(uri);quiet();
+ return new Promise(done=>{const n=src=ctx.createBufferSource(),g=ctx.createGain(),lim=ctx.createDynamicsCompressor();n.buffer=c.b;g.gain.value=c.gain;lim.threshold.value=-14;lim.ratio.value=cfg.radio?6:3;lim.attack.value=.004;lim.release.value=.18;
+  let t=n;if(cfg.radio)for(const[type,f,db]of[['highpass',110,0],['peaking',220,2],['peaking',3200,5],['lowpass',9000,0]]){const q=ctx.createBiquadFilter();q.type=type;q.frequency.value=f;q.gain.value=db;t.connect(q);t=q}
+  t.connect(g).connect(lim).connect(ctx.destination);let over=false;const end=()=>{if(!over){over=true;clearTimeout(w);if(src===n)src=null;done()}};const w=setTimeout(end,c.len*1000+1500);n.onended=end;n.start(0,c.from,c.len)})}
+
 /* ---------- playing ---------- */
-async function play(g){const s=st[mode];fill(mode);if(!cur())throw Error(`No ${mode==='d'?'day':'night'} songs loaded yet.`);
- const list=s.q.slice(s.i,s.i+30);const body={uris:list.map(x=>x.uri),position_ms:Math.floor(s.pos)};cmdAt=performance.now();
- try{await api('PUT','/me/player/play',body)}catch(e){
-  if(e.status!==404)throw e;
-  const d=((await api('GET','/me/player/devices'))?.devices||[]).filter(x=>x.id&&!x.is_restricted);const v=d.find(x=>x.is_active)||d[0];
+async function send(g){const s=st[mode],list=s.q.slice(s.i,s.i+30),body={uris:list.map(x=>x.uri),position_ms:Math.floor(s.pos)};cmdAt=performance.now();
+ try{await api('PUT','/me/player/play',body)}catch(e){if(e.status!==404)throw e;
+  const d=((await api('GET','/me/player/devices'))?.devices||[]).filter(x=>x.id&&!x.is_restricted),v=d.find(x=>x.is_active)||d[0];
   if(!v)throw Error('Open the Spotify app, play any song for a second, then come back and try again.');
   await api('PUT','/me/player/play?device_id='+encodeURIComponent(v.id),body)}
  if(g!==gen){if(!inCar)await api('PUT','/me/player/pause').catch(()=>{});return}
  sentEnd=s.i+list.length-1;foreign=false;clock={pos:s.pos,at:performance.now(),run:true};cmdAt=performance.now();say('');draw();setTimeout(poll,1500)}
 const hush=async()=>{cmdAt=performance.now();if(clock)clock={pos:posNow(),at:0,run:false};if(tok)try{await api('PUT','/me/player/pause')}catch(e){if(e.status!==403&&e.status!==404)throw e}};
-const next=()=>{const s=st[mode];s.i++;s.pos=0;fill(mode);if(s.i>60){s.q.splice(0,s.i);sentEnd-=s.i;s.i=0}};
-
+/* start the current song. From the top it gets its intro first. */
+async function air(g,intro=true){const s=st[mode];fill(mode);const c=cur();if(!c)throw Error(`No ${mode==='d'?'day':'night'} songs loaded yet.`);
+ if(s.top){s.pos=S(c);if(intro&&hasIntro(c)&&(cfg.intro==='on'||Math.random()<.5)){busy=true;introOn=true;draw();await hush();if(g!==gen)return;
+   try{await voice(c.uri)}catch{say('That intro would not play. Try recording it again.')}if(g!==gen)return;introOn=false}}
+ busy=false;await send(g);if(g===gen)s.top=false}
+const next=()=>{const s=st[mode];s.i++;s.top=true;fill(mode);if(s.i>60){s.q.splice(0,s.i);sentEnd-=s.i;s.i=0}};
+const mark=()=>{const s=st[mode];if(!busy&&!foreign&&!s.top)s.pos=posNow()};
 let lock=null;const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}};
-function fail(e){busy=false;inCar=false;if(clock)clock.run=false;say(e.message||'Something went wrong.');draw()}
-
-async function getIn(){if(!tok||!songs.length){$('setup').open=true;$('setup').scrollIntoView({behavior:'smooth'});return say('Connect Spotify first, then get in.')}
- const g=++gen,s=st[mode];inCar=true;unlock();awake(true);fill(mode);
- if(cfg.live&&s.left){s.pos+=Date.now()-s.left;while(cur()&&s.pos>=cur().ms){const p=s.pos-cur().ms;next();s.pos=p}}
- s.left=0;draw();
- try{if(!s.met&&+cfg.every){s.met=true;busy=true;await hush();await speak(ID[mode]);if(g!==gen)return;busy=false}await play(g)}catch(e){if(g===gen)fail(e)}}
-async function getOut(){const s=st[mode];gen++;inCar=false;if(!busy&&!foreign)s.pos=posNow();s.left=Date.now();busy=false;quiet();awake(false);draw();try{await hush()}catch(e){say(e.message)}draw()}
-async function flip(){const was=inCar,s=st[mode];if(was&&!busy&&!foreign)s.pos=posNow();if(was)s.left=Date.now();
- gen++;busy=false;quiet();mode=mode==='d'?'n':'d';store.set('mode',mode);clock=null;since=0;draw();if(was)getIn()}
-async function skip(){if(!inCar)return;const g=++gen;busy=false;quiet();next();draw();try{await play(g)}catch(e){fail(e)}}
-
-/* one DJ break. ended = the song on air has finished */
-async function talk(ended){const g=++gen,was=inCar&&!foreign;unlock();
- if(was){if(ended)next();else st[mode].pos=posNow();busy=true}
- since=0;const text=pick(ended);draw();
- try{if(was)await hush();await speak(text);if(g!==gen)return;busy=false;if(was)await play(g);else draw()}catch(e){if(g===gen)fail(e)}}
-const bags={};
-const deal=(k,a)=>{if(!bags[k]?.length)bags[k]=shuffle(a);return bags[k].pop()};
-function pick(ended){const k=cur()&&norm(cur().name),hit=ended&&k&&Object.keys(INTRO).find(x=>k.startsWith(x));if(hit)return INTRO[hit];
- const t=Math.random()<.22?deal('ad',ADS):deal(mode,LINES[mode]);if(t.includes('{n}')){shots+=1+(Math.random()*2|0);store.set('shots',shots)}return t.replace('{n}',shots)}
-
-/* ---------- voice ---------- */
-const syn=window.speechSynthesis;let speaking='',stopTalk=null,primed=false;
-function unlock(){if(primed||!syn)return;primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}
-function quiet(){speaking='';syn?.cancel();stopTalk?.()}
-function speak(text){quiet();speaking=text;draw();return new Promise(done=>{let t,over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);stopTalk=null;if(speaking===text)speaking='';draw();done()};stopTalk=end;
- t=setTimeout(()=>{syn?.cancel();end()},4000+text.length*(syn&&syn.getVoices().length?110:55));
- if(!syn||!syn.getVoices().length)return;
- const u=new SpeechSynthesisUtterance(text);window._u=u;const v=syn.getVoices().find(v=>v.voiceURI===cfg.voice);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
- u.rate=mode==='d'?1.05:.88;u.pitch=mode==='d'?.9:.75;u.onend=end;u.onerror=end;setTimeout(()=>{if(!over)syn.speak(u)},80)})}
-function voices(){if(!syn)return;const v=syn.getVoices().filter(v=>/^(en|es)/i.test(v.lang)).sort((a,b)=>a.lang.localeCompare(b.lang));
- $('voice').replaceChildren(new Option('Phone or computer default',''),...v.map(x=>new Option(`${x.name} (${x.lang})`,x.voiceURI)));$('voice').value=cfg.voice;if($('voice').selectedIndex<0)$('voice').value=''}
-if(syn){voices();syn.onvoiceschanged=voices}
+function fail(e){busy=introOn=false;inCar=false;if(clock)clock.run=false;say(e.message||'Something went wrong.');draw()}
+const go=async(intro)=>{const g=++gen;busy=false;quiet();inCar=true;unlock();awake(true);draw();try{await air(g,intro)}catch(e){if(g===gen)fail(e)}};
+const ready=()=>{if(tok&&songs.length)return true;$('editor').close?.();$('setup').open=true;$('setup').scrollIntoView();say('Connect Spotify first.');return false};
+function getIn(){if(!ready())return;const s=st[mode];fill(mode);
+ if(cfg.live&&s.left&&cur()&&!s.top){s.pos+=Date.now()-s.left;while(s.pos>=E(cur())){const o=s.pos-E(cur());next();s.pos=S(cur())+o;s.top=false}}
+ s.left=0;return go()}
+async function getOut(){const s=st[mode];mark();gen++;inCar=false;s.left=Date.now();busy=false;quiet();awake(false);draw();try{await hush()}catch(e){say(e.message)}draw()}
+function flip(){const was=inCar;if(was){mark();st[mode].left=Date.now()}gen++;busy=false;quiet();mode=mode==='d'?'n':'d';store.set('mode',mode);clock=null;draw();if(was)getIn()}
+function skip(){if(!inCar)return;next();go()}
+/* play one chosen song now; at = where to begin, or nothing for intro + start */
+function playSong(s,at){if(!ready())return;const q=st[mode];mark();if(cur()?.uri!==s.uri)q.q.splice(q.i,0,s);q.top=at==null;if(at!=null)q.pos=Math.max(0,at);return go()}
 
 /* ---------- keep in step with Spotify ---------- */
 async function poll(){if(!tok||!inCar||busy||polling)return;polling=true;const g=gen,t0=performance.now();
- try{const p=await api('GET','/me/player');if(g!==gen||busy||t0-cmdAt<1200)return;
-  if(!p?.item||!p.is_playing){if(performance.now()-cmdAt>5000){if(!foreign)st[mode].pos=p?.progress_ms??posNow();st[mode].left=Date.now();inCar=false;gen++;if(clock)clock={pos:st[mode].pos,at:0,run:false};awake(false);draw()}return}
-  const s=st[mode],uris=[p.item.uri,p.item.linked_from?.uri];let k=-1;for(let j=s.i;j<s.q.length&&j<=sentEnd;j++)if(uris.includes(s.q[j].uri)||s.q[j].name===p.item.name){k=j;break}
-  foreign=k<0;if(k>s.i){since+=k-s.i;s.i=k}
-  clock={pos:p.progress_ms+(performance.now()-t0)/2,at:performance.now(),run:true};draw(foreign?p.item.name:'')}
+ try{const p=await api('GET','/me/player');if(g!==gen||busy||t0-cmdAt<1200)return;const s=st[mode];
+  if(!p?.item||!p.is_playing){if(performance.now()-cmdAt>5000){if(!foreign)s.pos=p?.progress_ms??posNow();s.left=Date.now();inCar=false;gen++;if(clock)clock={pos:s.pos,at:0,run:false};awake(false);draw()}return}
+  const uris=[p.item.uri,p.item.linked_from?.uri];let k=-1;for(let j=s.i;j<s.q.length&&j<=sentEnd;j++)if(uris.includes(s.q[j].uri)||s.q[j].name===p.item.name){k=j;break}
+  foreign=k<0;if(k>s.i){s.i=k;s.top=false}
+  clock={pos:p.progress_ms+(performance.now()-t0)/2,at:performance.now(),run:true};draw(foreign?p.item.name:'');
+  if(!foreign&&clock.pos<S(cur())-2000&&!$('editor').open){s.pos=S(cur());go(false)}}
  catch(e){if(e.status===429)say(e.message)}finally{polling=false}}
 setInterval(poll,5000);
-setInterval(()=>{const c=cur();if(c&&!foreign)$('bar').firstChild.style.width=Math.min(100,(inCar&&!busy?posNow():st[mode].pos)/c.ms*100)+'%';
- if(!inCar||busy||foreign||!clock?.run||!c||c.ms-posNow()>700)return;
- const s=st[mode];if(+cfg.every&&since+1>=+cfg.every)talk(true);else if(s.i>=sentEnd){const g=++gen;next();play(g).catch(fail)}
- else if(posNow()>c.ms+300){since++;s.i++;s.pos=0;fill(mode);clock={pos:0,at:performance.now(),run:true};draw();setTimeout(poll,1500)}},200);
+setInterval(()=>{const c=cur(),s=st[mode];if(c&&!foreign){const p=s.top?S(c):inCar&&!busy?posNow():s.pos;$('bar').firstChild.style.width=Math.max(0,Math.min(100,(p-S(c))/(E(c)-S(c))*100))+'%'}
+ if(ed)$('here').textContent=cur()?.uri===ed.uri&&!s.top?'Song is at '+fmt(inCar&&!busy?posNow():s.pos):'Play the song to mark a spot';
+ if(!inCar||busy||foreign||!clock?.run||!c)return;const cutEnd=E(c)<c.ms,left=E(c)-posNow();if(left>(cutEnd?80:700))return;
+ const n=s.q[s.i+1];
+ if(cutEnd||s.i>=sentEnd||!n||hasIntro(n)||S(n)>0){next();go()}
+ else if(left<-300){next();s.top=false;s.pos=0;clock={pos:0,at:performance.now(),run:true};draw();setTimeout(poll,1500)}},100);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(inCar)awake(true)}});
+
+/* ---------- song editor ---------- */
+let ed=null,mr=null,tick=0;
+const fmt=ms=>{const t=Math.max(0,Math.round(ms/100))/10,m=Math.floor(t/60),s=(t-m*60).toFixed(1);return m+':'+(s<10?'0':'')+s};
+const parse=v=>{const m=v.trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?((+m[1]||0)*60+ +m[2])*1000:NaN};
+const order=()=>['d','n',undefined,'x'].flatMap(b=>songs.filter(s=>band(s)===b));
+function openEd(s){if(mr)return;ed=s;$('etitle').textContent=s.name;$('eby').textContent=s.by;showEd();if(!$('editor').open)$('editor').showModal();$('editor').scrollTop=0}
+function showEd(){if(!ed)return;const r=rec(ed),b=band(ed);for(const x of document.querySelectorAll('[data-b]')){x.classList.toggle('hot',x.dataset.b===b);x.setAttribute('aria-pressed',x.dataset.b===b)}
+ $('istate').textContent=mr?'':r.clip?'Intro recorded. It plays right before this song.':'No intro yet.';$('rec').textContent=mr?'Stop':r.clip?'Record again':'Record intro';$('rec').classList.toggle('hot',true);
+ $('hear').disabled=$('wipe').disabled=!r.clip||!!mr;$('file').disabled=!!mr;$('nexted').disabled=!!mr;
+ $('start').value=fmt(S(ed));$('end').value=fmt(E(ed));$('len').textContent=`Plays ${fmt(E(ed)-S(ed))} of ${fmt(ed.ms)}`}
+async function trim(a,b){if(isNaN(a)||isNaN(b)){say('');$('len').textContent='Type times like 0:12 or 1:03.5.';return}
+ a=Math.min(Math.max(0,a),ed.ms-1000);b=Math.min(b,ed.ms);if(b-a<1000){$('len').textContent='The end has to come after the start.';return}
+ await edit(ed,{start:Math.round(a),end:b>=ed.ms-50?0:Math.round(b)});showEd()}
+const dataURL=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+async function setClip(blob){const s=ed,old=rec(s).clip;let url=await dataURL(blob);if(!/^data:(audio|video)\//.test(url))url=url.replace(/^data:[^,;]*/,'data:audio/mpeg');
+ await edit(s,{clip:url});try{unlock();await buffer(s.uri)}catch{await edit(s,{clip:old||null});showEd();$('istate').textContent='That audio could not be read. Try an MP3 or record it here.';return}showEd()}
+async function record(){if(mr){mr.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){$('istate').textContent='This browser cannot record here. Use Choose audio file.';return}
+ unlock();quiet();if(inCar)await getOut();let ms;
+ try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch{$('istate').textContent='The microphone is blocked. Allow it for this site in your browser settings.';return}
+ const type=['audio/webm;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t)),parts=[];mr=new MediaRecorder(ms,{...(type?{mimeType:type}:{}),audioBitsPerSecond:64000});
+ mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
+ mr.onstop=async()=>{clearInterval(tick);ms.getTracks().forEach(t=>t.stop());const m=mr.mimeType;mr=null;showEd();if(parts.length)await setClip(new Blob(parts,{type:m.split(';')[0]}))};
+ mr.start();showEd();const t0=Date.now(),show=()=>{const s=(Date.now()-t0)/1000;$('istate').textContent=`Recording, ${s.toFixed(0)} seconds`;if(s>=45)mr?.stop()};show();tick=setInterval(show,250)}
+$('rec').onclick=record;$('hear').onclick=async()=>{const s=ed;unlock();if(inCar)await getOut();voice(s.uri).catch(()=>$('istate').textContent='That intro would not play. Try recording it again.')};
+$('wipe').onclick=async()=>{quiet();await edit(ed,{clip:null});showEd()};
+$('file').onclick=()=>$('pickf').click();$('pickf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.size>3e6?$('istate').textContent='That file is over 3 MB. Use a shorter clip.':setClip(f)};
+$('start').onchange=()=>trim(parse($('start').value),E(ed));$('end').onchange=()=>trim(S(ed),parse($('end').value));
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{const[w,d]=b.dataset.n.split(',');w==='s'?trim(S(ed)+ +d,E(ed)):trim(S(ed),E(ed)+ +d)};
+const spot=()=>cur()?.uri===ed.uri&&!st[mode].top?(inCar&&!busy?posNow():st[mode].pos):NaN;
+$('sethere').onclick=()=>{const p=spot();if(!isNaN(p))trim(p,E(ed))};$('endhere').onclick=()=>{const p=spot();if(!isNaN(p))trim(S(ed),p)};
+$('ps').onclick=()=>playSong(ed);$('pe').onclick=()=>playSong(ed,Math.max(S(ed),E(ed)-6000));$('pp').onclick=()=>inCar?getOut():ed&&cur()?.uri===ed.uri?getIn():playSong(ed);
+$('untrim').onclick=()=>trim(0,ed.ms);
+for(const x of document.querySelectorAll('[data-b]'))x.onclick=async()=>{const s=ed;await edit(s,{band:x.dataset.b});
+ for(const m of['d','n']){const t=st[m],on=m===mode&&inCar;if(on){sentEnd=t.i;t.q=t.q.filter((y,j)=>j<=t.i||band(y)===m)}else{const c=t.q[t.i],ok=c&&band(c)===m;t.q=ok?[c]:[];t.i=0;if(!ok)t.top=true}fill(m)}showEd();if(!inCar)draw()};
+$('nexted').onclick=()=>{const o=order();quiet();openEd(o[(o.findIndex(s=>s.uri===ed.uri)+1)%o.length])};
+$('close').onclick=()=>$('editor').close();$('editor').addEventListener('close',()=>{if(mr)mr.stop();else quiet();const u=ed?.uri;if(!mr)ed=null;[...$('songs').querySelectorAll('button')].find(b=>b.dataset.u===u)?.focus({preventScroll:true})});
+$('editor').addEventListener('cancel',e=>{if(mr){e.preventDefault();mr.stop()}});
+
+/* ---------- station file ---------- */
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({station:'LIFTED 77.7 FM',version:1,songs:lib})],{type:'application/json'}));a.download='station.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+$('loadf').onclick=()=>$('pickj').click();$('pickj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=clean(JSON.parse(await f.text()).songs);if(!Object.keys(o).length)throw 0;merge(o);for(const k in o){delete bufs[k];await keep(k)}requeue();list();draw();say('Station file loaded.')}catch{say('That is not a LIFTED station file.')}};
+async function boot(){try{lib=clean(await readAll())}catch{}
+ const old=store.get('place',null);if(old){for(const[k,b]of Object.entries(old))if(!lib[k]){lib[k]={name:songs.find(s=>s.uri===k)?.name||'',band:b,start:0,end:0,clip:null,t:Date.now()};try{await keep(k)}catch{}}store.del('place')}
+ if(/^https?:$/.test(location.protocol))try{const r=await fetch('station.json?'+Date.now(),{cache:'no-store'});if(r.ok){published=clean((await r.json()).songs);merge(published)}}catch{}
+ if(!inCar)requeue();list();draw()}
 
 /* ---------- screen ---------- */
 function draw(other){const h=document.documentElement;h.dataset.mode=mode;h.classList.toggle('in',inCar);h.classList.toggle('live',inCar&&!busy);
- $('go').textContent=inCar?'Get out of the car':'Get in the car';$('mode').textContent=mode==='d'?'Switch to night':'Switch to day';
- const c=cur();if(speaking){$('title').textContent='Lázaro is on the mic';$('sub').textContent=speaking}
+ $('go').textContent=inCar?'Get out of the car':'Get in the car';$('mode').textContent=mode==='d'?'Switch to night':'Switch to day';$('pp').textContent=inCar?'Pause':'Play';
+ const c=cur();$('edit').disabled=!c;
+ if(introOn&&c){$('title').textContent='You’re on the mic';$('sub').textContent='Next up: '+c.name}
  else if(other){$('title').textContent=other;$('sub').textContent='Playing from Spotify, not the station. Tap Skip to go back to LIFTED.'}
  else if(c){$('title').textContent=c.name;$('sub').textContent=c.by+(inCar?'':' · paused')}
- else{$('title').textContent='Lázaro is warming up the mic';$('sub').textContent=tok?'Tap Reload songs below.':'Connect Spotify below to load the songs.'}
+ else{$('title').textContent='Nothing on air yet';$('sub').textContent=tok?'Tap Reload songs below.':'Connect Spotify below to load the songs.'}
  $('setup').firstElementChild.textContent=tok?'Spotify is connected':'Connect Spotify'}
-function list(){const n=b=>songs.filter(s=>band(s)===b).length;$('songhead').textContent=songs.length?`Songs: ${n('d')} day, ${n('n')} night, ${songs.length-n('d')-n('n')} off`:'Songs';
- $('songs').replaceChildren(...songs.map(s=>{const li=document.createElement('li'),a=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('button'),v=band(s);
-  a.textContent=s.name;sm.textContent=s.by;a.append(sm);b.textContent={d:'Day',n:'Night',x:'Off'}[v]||'Pick';if(!v)b.className='hot';b.setAttribute('aria-label',`${s.name}: ${b.textContent}. Change`);
-  b.onclick=()=>{place[s.uri]={d:'n',n:'x',x:'d'}[v]||'d';store.set('place',place);
-   for(const m of['d','n']){const t=st[m];if(m===mode&&inCar)continue;const c=t.q[t.i];t.q=c&&band(c)===m?[c]:[];if(!t.q.length)t.pos=0;t.i=0;fill(m)}
-   if(inCar){const t=st[mode];t.q.length=Math.min(t.q.length,sentEnd+1);t.q=t.q.filter((x,j)=>j<=t.i||band(x)===mode);sentEnd=t.i;fill(mode)}
-   list();if(!inCar)draw();$('songs').children[songs.indexOf(s)]?.querySelector('button').focus()};li.append(a,b);return li}))}
-function readCfg(){cfg={cid:$('cid').value.trim(),pl:$('pl').value.trim(),every:+$('every').value,voice:$('voice').value,live:$('live').checked};store.set('cfg',cfg)}
-$('cid').value=cfg.cid;$('pl').value=cfg.pl;$('every').value=cfg.every;$('live').checked=cfg.live;
-for(const i of['cid','pl','every','voice','live'])$(i).addEventListener('change',readCfg);
+function list(){const n=b=>songs.filter(s=>band(s)===b).length,on=songs.filter(s=>/[dn]/.test(band(s)||'')),got=on.filter(s=>rec(s).clip).length;
+ $('songhead').textContent=songs.length?`Songs and intros: ${got} of ${on.length} recorded`:'Songs and intros';$('counts').textContent=songs.length?`${n('d')} day, ${n('n')} night, ${songs.length-n('d')-n('n')} off. Tap a song to record its intro, trim it or move it.`:'Connect Spotify to load your songs.';
+ const u=unpublished();$('pub').textContent=u?`${u} song${u>1?'s have':' has'} changes that are only on this device.`:Object.keys(published).length?'Everything is saved in your station file online.':'No changes yet.';
+ $('songs').replaceChildren(...order().map(s=>{const li=document.createElement('li'),b=document.createElement('button'),a=document.createElement('span'),sm=document.createElement('small'),k=document.createElement('b'),r=rec(s),v=band(s);
+  a.textContent=s.name;sm.textContent=[s.by,r.clip&&'intro',(S(s)>0||E(s)<s.ms)&&'trimmed'].filter(Boolean).join(' · ');a.append(sm);k.textContent={d:'Day',n:'Night',x:'Off'}[v]||'Pick';if(!v)k.className='hot';b.dataset.u=s.uri;b.append(a,k);b.onclick=()=>openEd(s);li.append(b);return li}))}
+function readCfg(){cfg={...cfg,cid:$('cid').value.trim(),pl:$('pl').value.trim(),intro:$('intro').value,radio:$('radio').checked,live:$('live').checked};store.set('cfg',cfg)}
+$('cid').value=cfg.cid;$('pl').value=cfg.pl;$('intro').value=cfg.intro;$('radio').checked=cfg.radio;$('live').checked=cfg.live;
+for(const i of['cid','pl','intro','radio','live'])$(i).addEventListener('change',readCfg);
 const toggle=()=>inCar?getOut():getIn();
-$('go').onclick=toggle;$('car').onclick=toggle;$('mode').onclick=flip;$('skip').onclick=skip;$('dj').onclick=()=>talk(false);
-$('login').onclick=login;$('reload').onclick=()=>{readCfg();load().then(list).catch(e=>say(e.message))};
+$('go').onclick=toggle;$('car').onclick=toggle;$('mode').onclick=flip;$('skip').onclick=skip;$('edit').onclick=()=>cur()&&openEd(cur());
+$('login').onclick=login;$('reload').onclick=()=>{readCfg();load().catch(e=>say(e.message))};
 $('logout').onclick=async()=>{if(inCar)await getOut();tok=null;store.del('tok');draw()};
 $('redir').textContent=redirect;$('copy').onclick=()=>navigator.clipboard.writeText(redirect).then(()=>$('copy').textContent='Copied',()=>say('Select the address and copy it by hand.'));
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|SUMMARY/.test(e.target.tagName))return;
+addEventListener('keydown',e=>{if($('editor').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|SUMMARY/.test(e.target.tagName))return;
  if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target.id!=='go'&&e.target.id!=='car')return;e.preventDefault();toggle()}
- else if(e.key.toLowerCase()==='n')flip();else if(e.key.toLowerCase()==='d')talk(false);else if(e.key==='ArrowRight')skip()});
+ else if(e.key.toLowerCase()==='n')flip();else if(e.key.toLowerCase()==='e'){e.preventDefault();cur()&&openEd(cur())}else if(e.key==='ArrowRight')skip()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&/^(go|car)$/.test(e.target.id))e.preventDefault()});
 if(!/^https?:$/.test(location.protocol)){$('filewarn').hidden=false;$('redir').textContent='(open the page from a web address first)';$('login').disabled=true}
 else if(location.hostname==='localhost')say('Use http://127.0.0.1 in place of localhost. Spotify does not accept localhost.');
 requeue();draw();list();
-(async()=>{const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;history.replaceState(null,'',location.pathname);const p=store.get('pkce',null);store.del('pkce');
+(async()=>{await boot();const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;history.replaceState(null,'',location.pathname);const p=store.get('pkce',null);store.del('pkce');
  try{if(q.has('error'))throw Error('Spotify sign-in was cancelled.');if(!p||q.get('state')!==p.state)throw Error('That sign-in expired. Tap Connect again.');
- await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:p.v});draw();await load();list()}catch(e){say(e.message);$('setup').open=true}})();
+ await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:p.v});draw();await load()}catch(e){say(e.message);$('setup').open=true}})();
 }
 </script>
 </body>
