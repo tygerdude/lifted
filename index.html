@@ -46,6 +46,10 @@ dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;
 dialog .top{align-items:start}dialog h2{margin:0}dialog h3{margin:20px 0 4px;font-size:18px}dialog p{margin:4px 0 10px}dialog .row{margin-top:10px}
 .trim{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px 6px;align-items:center}.trim label{margin:0}.trim input{margin:0;text-align:center;padding:8px 2px}.trim button{padding:8px}
 #studiogo{margin-top:14px;padding:14px}
+main{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:16px}#now{margin:14px 0 18px;min-height:0}#title{font-size:24px;overflow-wrap:anywhere}#controls{flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-end}#controls #go{flex:1 0 auto;max-height:260px}
+#go{min-height:112px;font-size:32px;margin:0 0 12px}#controls .row{gap:12px}#controls .row button{min-height:84px;font-size:20px;border-radius:18px}#setup{flex:none}
+#linked{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}#linked button,#setup select{background:var(--sky)}#tools{margin-top:12px}
+@media(max-height:560px){#car{display:none}#go{min-height:84px}#controls .row button{min-height:64px}}
 #studio{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:14px 16px}#studio[open]{display:flex;flex-direction:column}#studio>*{width:100%;max-width:640px;margin-inline:auto}
 #scount{font-weight:800}#sbar{height:8px;margin-block:10px;accent-color:var(--hot)}#smid{flex:1;overflow-y:auto;min-height:0}#smid h2{overflow-wrap:anywhere}
 #sline{margin:18px 0}#sline p{margin:0 0 .55em;font-size:clamp(23px,6.4vw,32px);line-height:1.28;font-weight:700}#swrite{width:100%;box-sizing:border-box;margin:16px 0 4px;padding:12px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;line-height:1.35}
@@ -68,11 +72,14 @@ details a{color:inherit}
 <g><circle cx="190" cy="212" r="32" fill="#120f18"/><circle cx="460" cy="212" r="32" fill="#120f18"/><g fill="none" stroke="#f4e6b8" stroke-width="4"><circle cx="190" cy="212" r="18"/><circle cx="460" cy="212" r="18"/><path d="M190 194v36M172 212h36M177 199l26 26M203 199l-26 26M460 194v36M442 212h36M447 199l26 26M473 199l-26 26"/></g></g>
 </svg></button>
 <div id="msg" role="status" hidden></div>
-<button id="go">Get in the car</button>
-<div class="row"><button id="mode">Switch to night</button><button id="edit">Edit song</button><button id="skip">Skip</button></div>
-<div id="now" aria-live="polite"><div id="title">Nothing on air yet</div><div id="sub">Connect Spotify below to load the songs.</div><div id="bar"><i></i></div></div>
 
-<details id="setup"><summary>Connect Spotify</summary>
+
+
+
+
+<div id="now" aria-live="polite"><div id="title">Nothing on air yet</div><div id="sub">Connect Spotify below to load the songs.</div><div id="bar"><i></i></div></div><div id="controls"><button id="go">Get in the car</button><div class="row"><button id="mode">Switch to night</button><button id="skip">Skip</button></div></div>
+<details id="setup"><summary>Settings</summary>
+<div id="linked"><div>Spotify is connected</div><button id="logout">Disconnect</button></div><div id="linkup">
 <div id="filewarn" hidden><b>This page is open as a file, so Spotify sign-in can't work yet.</b> On a computer, put index.html in a folder, open a terminal there, run <code>python3 -m http.server 8000</code> (on Windows, <code>py -m http.server 8000</code>), then visit <code>http://127.0.0.1:8000/</code>. For a phone, upload it to a free web host with an https address.</div>
 <ol>
 <li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify's developer dashboard</a> and create an app. Any name works. Tick Web API. You need Spotify Premium.</li>
@@ -81,8 +88,10 @@ details a{color:inherit}
 </ol>
 <label>Client ID<input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label>Playlist link<input type="text" id="pl"></label>
-<div class="row"><button id="login" class="hot">Connect</button><button id="reload">Reload songs</button><button id="logout">Disconnect</button></div><br>
-</details>
+<div class="row"><button id="login" class="hot">Connect</button></div>
+</div>
+<label>How often to play the intros<select id="intro"><option value="on">Every time</option><option value="half">About half the time</option><option value="off">Never</option></select></label></details>
+<div id="tools" hidden><div class="row"><button id="edit">Edit song</button><button id="reload">Reload songs</button></div>
 <button id="studiogo" class="wide">Edit mode: record your intros</button>
 <details><summary id="songhead">Songs and intros</summary><p id="counts"></p><ul id="songs"></ul></details>
 <details><summary>Save for good</summary>
@@ -91,12 +100,13 @@ details a{color:inherit}
 <div class="row"><button id="save" class="hot">Save station file</button><button id="loadf">Load a station file</button></div><input type="file" id="pickj" accept=".json,application/json" hidden>
 <p>The file must be named <code>station.json</code>. If your phone names it something like station (1).json, delete the old download and save again.</p></details>
 <details><summary>Station settings</summary>
-<label>Play the intros<select id="intro"><option value="on">Every time</option><option value="half">About half the time</option><option value="off">Never</option></select></label>
+
 <label class="chk"><input type="checkbox" id="radio">Add a radio sound to the voices</label>
 <label class="chk"><input type="checkbox" id="djv">Use the DJ for songs I haven't recorded</label>
 <label class="chk"><input type="checkbox" id="live">Keep the broadcast moving while I'm out of the car</label>
 <p>Keyboard: Space gets in or out, N switches day and night, E edits the song, right arrow skips.</p>
 </details>
+</div>
 </main>
 <dialog id="editor" aria-labelledby="etitle">
 <div class="top"><div><h2 id="etitle"></h2><div id="eby"></div></div><button id="close">Done</button></div>
@@ -195,7 +205,7 @@ async function load(){const id=(cfg.pl.match(/playlist[\/:]([A-Za-z0-9]+)/)||[])
   for(const x of j.items||[]){const t=x.item||x.track;if(t?.uri?.startsWith('spotify:track:'))out.push({uri:t.uri,name:t.name,by:(t.artists||[]).map(a=>a.name).join(', '),ms:t.duration_ms})}
   if(!j.next)break}
  songs=[...new Map(out.map(s=>[s.uri,s])).values()];store.set('songs',songs);if(!inCar)requeue();draw();list();
- const u=songs.filter(s=>!band(s)).length;say(u?`${u} song${u>1?'s need':' needs'} a spot. Open Songs and pick Day or Night.`:'')}
+ const u=songs.filter(s=>!band(s)).length;say(u?`${u} song${u>1?'s need':' needs'} a spot. Add ?edit to the page address, then pick Day or Night.`:'')}
 
 /* ---------- your voice: recorded clip, silence trimmed, levelled, optional radio sound ---------- */
 let ctx=null,src=null;const bufs={};
@@ -365,8 +375,8 @@ function draw(other){const h=document.documentElement;h.dataset.mode=mode;h.clas
  if(introOn&&c){$('title').textContent=rec(c).clip?'You’re on the mic':'The DJ is on the mic';$('sub').textContent='Next up: '+c.name}
  else if(other){$('title').textContent=other;$('sub').textContent='Playing from Spotify, not the station. Tap Skip to go back to LIFTED.'}
  else if(c){$('title').textContent=c.name;$('sub').textContent=c.by+(inCar?'':' · paused')}
- else{$('title').textContent='Nothing on air yet';$('sub').textContent=tok?'Tap Reload songs below.':'Connect Spotify below to load the songs.'}
- $('setup').firstElementChild.textContent=tok?'Spotify is connected':'Connect Spotify'}
+ else{$('title').textContent='Nothing on air yet';$('sub').textContent=tok?'Refresh the page to load the songs.':'Connect Spotify below to load the songs.'}
+ $('setup').firstElementChild.textContent=tok?'Settings':'Connect Spotify';$('linked').hidden=!tok;$('linkup').hidden=!!tok}
 function list(){const n=b=>songs.filter(s=>band(s)===b).length,on=songs.filter(s=>/[dn]/.test(band(s)||'')),got=on.filter(clipOf).length;
  $('songhead').textContent=songs.length?`Songs and intros: ${got} of ${on.length} ready`:'Songs and intros';$('counts').textContent=songs.length?`${n('d')} day, ${n('n')} night, ${songs.length-n('d')-n('n')} off. Tap a song to hear or replace its intro, trim it or move it.`:'Connect Spotify to load your songs.';
  const u=unpublished();$('pub').textContent=u?`${u} song${u>1?'s have':' has'} changes that are only on this device.`:Object.keys(published).length?'Everything is saved in your station file online.':'No changes yet.';
@@ -375,6 +385,7 @@ function list(){const n=b=>songs.filter(s=>band(s)===b).length,on=songs.filter(s
 function readCfg(){cfg={...cfg,cid:$('cid').value.trim(),pl:$('pl').value.trim(),intro:$('intro').value,radio:$('radio').checked,dj:$('djv').checked,live:$('live').checked};store.set('cfg',cfg)}
 $('cid').value=cfg.cid;$('pl').value=cfg.pl;$('intro').value=cfg.intro;$('radio').checked=cfg.radio;$('djv').checked=cfg.dj;$('live').checked=cfg.live;
 for(const i of['cid','pl','intro','radio','djv','live'])$(i).addEventListener('change',()=>{readCfg();if(i==='djv'){for(const k in bufs)delete bufs[k];list()}});
+const tools=new URLSearchParams(location.search).has('edit');$('tools').hidden=!tools;
 const toggle=()=>inCar?getOut():getIn();
 $('go').onclick=toggle;$('car').onclick=toggle;$('mode').onclick=flip;$('skip').onclick=skip;$('edit').onclick=()=>cur()&&openEd(cur());
 $('login').onclick=login;$('reload').onclick=()=>{readCfg();load().catch(e=>say(e.message))};
@@ -382,11 +393,12 @@ $('logout').onclick=async()=>{if(inCar)await getOut();tok=null;store.del('tok');
 $('redir').textContent=redirect;$('copy').onclick=()=>navigator.clipboard.writeText(redirect).then(()=>$('copy').textContent='Copied',()=>say('Select the address and copy it by hand.'));
 addEventListener('keydown',e=>{if($('editor').open||$('studio').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|SUMMARY/.test(e.target.tagName))return;
  if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target.id!=='go'&&e.target.id!=='car')return;e.preventDefault();toggle()}
- else if(e.key.toLowerCase()==='n')flip();else if(e.key.toLowerCase()==='e'){e.preventDefault();cur()&&openEd(cur())}else if(e.key==='ArrowRight')skip()});
+ else if(e.key.toLowerCase()==='n')flip();else if(tools&&e.key.toLowerCase()==='e'){e.preventDefault();cur()&&openEd(cur())}else if(e.key==='ArrowRight')skip()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&/^(go|car)$/.test(e.target.id))e.preventDefault()});
 if(!/^https?:$/.test(location.protocol)){$('filewarn').hidden=false;$('redir').textContent='(open the page from a web address first)';$('login').disabled=true}
 else if(location.hostname==='localhost')say('Use http://127.0.0.1 in place of localhost. Spotify does not accept localhost.');
-requeue();draw();list();
+/* the editing tools are put away. Add ?edit to the address to bring them back */
+requeue();draw();list();if(!tok)$('setup').open=true;
 (async()=>{await boot();const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error')){if(tok)load().catch(()=>draw());return}history.replaceState(null,'',location.pathname);const p=store.get('pkce',null);store.del('pkce');
  try{if(q.has('error'))throw Error('Spotify sign-in was cancelled.');if(!p||q.get('state')!==p.state)throw Error('That sign-in expired. Tap Connect again.');
  await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:p.v});draw();await load()}catch(e){say(e.message);$('setup').open=true}})();
